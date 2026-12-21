@@ -6,6 +6,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --chown=node:node . .
+RUN mkdir -p logs && chown node:node logs
 
 USER node
 

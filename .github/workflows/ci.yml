@@ -39,3 +39,11 @@ jobs:
           for svc in identity-service catalog-service order-service payment-service notification-service Frontend; do
             docker buildx build --load -t "thsport/${svc,,}:ci" "./${svc}"
           done
+      - name: Smoke test Winston logging as non-root in production
+        run: |
+          for svc in identity-service catalog-service order-service; do
+            docker run --rm -e NODE_ENV=production "thsport/${svc}:ci" \
+              node -e "const { logger } = require('./app/config/logger'); logger.info('ci smoke'); logger.http('ci http'); const fs = require('fs'); const files = fs.readdirSync('./logs'); if (files.length === 0) process.exit(1); console.log('${svc} logs:', files);"
+          done
+          docker run --rm -e NODE_ENV=production thsport/payment-service:ci \
+            node -e "const logger = require('./app/config/logger'); logger.info('ci smoke');"

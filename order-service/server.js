@@ -9,6 +9,7 @@ const swaggerUi = require('swagger-ui-express');
 const { env }        = require('./app/config/environment');
 const database       = require('./app/database/init');
 const middlewareInit = require('./app/middleware/init');
+const { requestLogger, errorLogger } = require('./app/middleware/loggingMiddleware');
 const errorHandler   = require('./app/middleware/errorHandler');
 const appRoutes      = require('./app/routes/index');
 
@@ -17,6 +18,7 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(cookieParser());
 middlewareInit(app);
+app.use(requestLogger);
 
 // Swagger
 const swaggerSpec = swaggerJsdoc({
@@ -43,6 +45,7 @@ app.use((req, res) => {
 });
 
 // Error handler
+app.use(errorLogger);
 app.use(errorHandler);
 
 async function startServer() {

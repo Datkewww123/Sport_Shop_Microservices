@@ -123,7 +123,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 // Tạo logger instance
 const logger = winston.createLogger({
-  level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
+  level: process.env.LOG_LEVEL || (process.env.NODE_ENV === 'production' ? 'http' : 'debug'),
   levels: winston.config.npm.levels,
   transports,
   exitOnError: false
