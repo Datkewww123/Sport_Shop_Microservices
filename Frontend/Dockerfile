@@ -1,14 +1,22 @@
-# Frontend/Dockerfile
-FROM node:20-alpine
+FROM node:20-alpine AS builder
 
 WORKDIR /app
-COPY package.json .
-RUN npm install
+
+COPY package*.json ./
+RUN npm ci
+
 COPY . .
 
-# Nhận VITE_API_URL tại build-time (Vite cần biến này lúc build, không phải runtime)
 ARG VITE_API_URL=http://localhost:8080/api
 ENV VITE_API_URL=$VITE_API_URL
 
-EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+RUN npm run build
+
+FROM nginx:alpine
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

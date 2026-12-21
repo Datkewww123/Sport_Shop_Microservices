@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check microservice entrypoints
+        run: |
+          node --check identity-service/server.js
+          node --check catalog-service/server.js
+          node --check order-service/server.js
+          node --check payment-service/app.js
+          node --check notification-service/app.js
+
+  docker-build:
+    needs: [syntax-check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Validate Docker Compose config
+        env:
+          MYSQL_ROOT_PASSWORD: ci_check_password
+        run: |
+          touch identity-service/.env catalog-service/.env order-service/.env payment-service/.env notification-service/.env
+          docker compose config -q
+      - name: Build all 6 service images
+        run: |
+          for svc in identity-service catalog-service order-service payment-service notification-service Frontend; do
+            docker buildx build --load -t "thsport/${svc,,}:ci" "./${svc}"
+          done

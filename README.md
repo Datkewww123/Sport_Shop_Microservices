@@ -29,7 +29,7 @@ Nền tảng thương mại điện tử chuyên giày bóng đá và phụ ki�
 
 ## Yêu cầu
 
-- Node.js >= 18
+- Node.js >= 20
 - MySQL >= 8.0
 - npm
 
@@ -38,7 +38,7 @@ Nền tảng thương mại điện tử chuyên giày bóng đá và phụ ki�
 ```bash
 # Clone repo
 git clone https://github.com/Datkewww123/Sport_Shop_Microservices.git
-cd SOAP
+cd Sport_Shop_Microservices
 
 # Cài dependencies cho từng service
 cd identity-service && npm install && cd ..
